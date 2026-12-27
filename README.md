@@ -1,37 +1,37 @@
 # Moodnote
 
-An emotion-adaptive feelings journal where **every single note gets its own full-screen theme, background motif, and tailored suggestions** based on what you write.
+An emotion-adaptive feelings journal — available as a **native Android app (Kotlin + Jetpack Compose)** AND a **web app** — where **every single note understands your emotions, shifts the entire background theme, and suggests what to do next.**
 
-**Live App:** https://ljnightfury.github.io/moodnote/
+## Android App (Native `.apk`)
 
-## Features
+The native Android app lives in [`android/`](android/) and is built automatically on GitHub Actions.
 
-- **Per-note full-screen theme transformation** — Switching between notes smoothly shifts the entire background gradient, glowing orbs, animated SVG motif, glass surfaces, and accent colors.
-- **Unique atmosphere per note** — Each note combines its detected emotion with a deterministic seed so even two notes with the same emotion get subtly different glow positions and motif rotation.
-- **Automatic emotion detection + manual override** — Detects tone as you write across 8 emotions (plus a neutral listening state), highlights secondary moods, and lets you lock any custom theme.
-- **Actionable "What to do right now" guide** — Rotating, checkable suggestions saved per note.
-- **Built-in grounding micro-tools** — Guided 4-4-6 breathing circle, vent & release fade box, one small kindness anchor, 60-second stillness timer, and highlight spark button.
-- **Private & offline-ready** — Zero external CDN dependencies. All notes save locally in your browser via `localStorage`, with one-click JSON backup export.
-- **Mobile & desktop friendly** — Responsive master-detail layout and PWA manifest so you can add it to your phone's home screen.
+- **Download APK:** Go to **[Releases → Moodnote.apk](https://github.com/Ljnightfury/moodnote/releases)** on your Android phone, download `Moodnote.apk`, and tap to install.
+- **Built with:** Kotlin, Jetpack Compose, Material 3, edge-to-edge dynamic system bar theming, animated Compose `Canvas` backgrounds, Coroutines, and private on-device `SharedPreferences` storage.
 
-## Emotion Themes
+### AI Emotion Understanding & Theme Engine
 
-| Emotion | Background Mood | Grounding Tool |
+1. **On-device AI (default, 100% offline, zero setup):**
+   - Understands weighted phrases, keywords, emojis (😊 😭 😡 😰 🙏 ✨…), intensity amplifiers (*very, extremely, deeply*), softeners (*a bit, slightly*), and negation (*"not happy"*).
+   - Automatically blends mixed emotions into a custom gradient theme per note.
+2. **Optional Gemini 2.5 Flash Cloud AI:**
+   - Open **Settings** inside the app and enter a free Gemini API key (stored privately on your device only).
+   - Tap **Ask AI** on any note to get deep emotional understanding, a warm personalized reflection, 4 tailored action steps, and a custom theme color palette crafted for that specific note.
+
+### Per-Note Emotion Themes
+
+| Emotion | Theme Atmosphere | Grounding Micro-Tool |
 | --- | --- | --- |
-| **Joyful** | Sunlit apricot daylight | Keep This Spark |
-| **Calm** | Coastal sage & still water | 60-Second Pause |
-| **Grateful** | Honey blush & warm linen | Keep This Spark |
-| **Inspired** | Crisp cerulean morning | Keep This Spark |
-| **Anxious** | Cool twilight mist | 4-4-6 Guided Breath |
-| **Sad** | Rainy dusk & slate blue | One Small Kindness |
-| **Frustrated** | Deep ember & grounded clay | Let Off Steam (fade box) |
-| **Overwhelmed** | Warm dusk moss & taupe | 4-4-6 Guided Breath |
-| **Listening** | Warm alabaster parchment | Theme guide |
+| **Joyful** | Sunlit apricot daylight + pulsing sun rings | Keep This Spark |
+| **Calm** | Coastal sage + flowing water waves | 60-Second Pause |
+| **Grateful** | Honey blush & linen + soft halos | Keep This Spark |
+| **Inspired** | Crisp cerulean morning + light rays | Keep This Spark |
+| **Anxious** | Cool twilight mist + breathing rings | 4-4-6 Guided Breath |
+| **Sad** | Rainy dusk slate + drifting rain | One Small Kindness |
+| **Frustrated** | Deep ember clay + grounded peaks | Let Off Steam (fade box) |
+| **Overwhelmed** | Warm dusk moss + quiet horizon | 4-4-6 Guided Breath |
+| **Listening** | Warm alabaster parchment | AI Theme Guide |
 
-## Run Locally
+## Web App
 
-Just open `index.html` in any modern browser, or serve the folder with any static server:
-
-```bash
-python3 -m http.server 8080
-```
+**Live Web App:** https://ljnightfury.github.io/moodnote/
