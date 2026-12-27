@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Moodnote is a private feelings journal where every note detects your emotion, transforms the entire background theme, and suggests what to do next." />
+  <meta name="theme-color" content="#f5f2ec" id="meta-theme-color" />
+  <title>Moodnote — Emotion-Adaptive Feelings Journal</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%237f6d5a'/%3E%3Cpath d='M32 14c7 10 14 16 14 25a14 14 0 1 1-28 0c0-9 7-15 14-25z' fill='%23fff8ef'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Full-screen Dynamic Emotion Backdrop -->
+  <div id="app-bg" aria-hidden="true">
+    <div id="orb-1" class="ambient-orb orb-1"></div>
+    <div id="orb-2" class="ambient-orb orb-2"></div>
+    <svg id="ambient-motif" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice"></svg>
+  </div>
+
+  <!-- App Shell -->
+  <div class="app-shell">
+    <!-- Sidebar / Notes List -->
+    <aside id="sidebar-pane" class="sidebar-pane mn-surface" aria-label="Notes list">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-mark mn-accent-bg" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <h1 class="brand-title font-serif">Moodnote</h1>
+            <p class="brand-subtitle mn-muted">Every feeling has a theme</p>
+          </div>
+        </div>
+        <button id="new-note-btn" type="button" class="btn-primary mn-accent-bg" title="Create a new note">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>New</span>
+        </button>
+      </div>
+
+      <div class="search-wrap">
+        <div class="search-box mn-surface-strong">
+          <svg class="mn-muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="search-input" type="text" placeholder="Search notes or feelings..." class="mn-input search-input" aria-label="Search notes" />
+          <button id="clear-search-btn" type="button" class="clear-btn hidden" aria-label="Clear search">✕</button>
+        </div>
+      </div>
+
+      <div id="filter-chips" class="filter-chips no-scrollbar" role="tablist" aria-label="Filter notes by emotion"></div>
+
+      <div id="notes-list" class="notes-list mn-scroll"></div>
+
+      <footer class="sidebar-footer">
+        <div id="mood-summary" class="mood-summary mn-muted"></div>
+        <button id="export-btn" type="button" class="btn-link mn-muted" title="Export notes as JSON backup">Backup</button>
+      </footer>
+    </aside>
+
+    <!-- Main Editor & Guide Stage -->
+    <main id="editor-pane" class="editor-pane mobile-hidden">
+      <header class="editor-header mn-surface">
+        <div class="header-left">
+          <button id="mobile-back-btn" type="button" class="btn-chip mn-accent-soft mobile-only" aria-label="Back to notes list">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <span>Notes</span>
+          </button>
+
+          <div class="picker-wrap">
+            <button id="emotion-picker-btn" type="button" class="emotion-pill mn-accent-soft" aria-haspopup="listbox" aria-expanded="false">
+              <span id="current-emotion-swatch" class="swatch-dot"></span>
+              <span id="current-emotion-label">Listening</span>
+              <span id="current-mode-tag" class="mode-tag">· Auto</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+
+            <div id="emotion-popover" class="emotion-popover mn-surface-strong hidden fade-in" role="listbox" aria-label="Choose note theme">
+              <div class="popover-head">
+                <span class="popover-title">Note Theme</span>
+                <button id="auto-detect-btn" type="button" class="btn-link mn-accent-text">Use Auto-detect</button>
+              </div>
+              <div id="emotion-popover-grid" class="popover-grid mn-scroll"></div>
+            </div>
+          </div>
+
+          <span id="save-status" class="save-status mn-muted">Saved</span>
+        </div>
+
+        <div class="header-right">
+          <button id="toggle-guide-btn" type="button" class="btn-chip mn-accent-soft guide-toggle-btn">Guide</button>
+
+          <div class="delete-wrap">
+            <button id="delete-note-btn" type="button" class="icon-btn mn-muted" title="Delete note" aria-label="Delete note">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6"></path>
+                <path d="M14 11v6"></path>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+              </svg>
+            </button>
+            <div id="delete-confirm" class="delete-confirm hidden fade-in">
+              <button id="delete-yes-btn" type="button" class="btn-danger">Delete</button>
+              <button id="delete-no-btn" type="button" class="btn-link mn-muted">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="workspace-body">
+        <!-- Writing Canvas -->
+        <section id="writing-stage" class="writing-stage mn-scroll" aria-label="Note editor">
+          <div class="writing-inner">
+            <div class="meta-row mn-muted">
+              <span id="note-date-display">Today</span>
+              <span>·</span>
+              <span id="note-word-count">0 words</span>
+              <span id="note-secondary-mood" class="hidden"></span>
+            </div>
+
+            <input id="note-title" type="text" placeholder="Give this moment a title..." class="note-title-input mn-input font-serif" aria-label="Note title" />
+
+            <div id="reflection-strip" class="reflection-strip mn-accent-soft">
+              <span id="reflection-icon" class="reflection-icon" aria-hidden="true">✦</span>
+              <div class="reflection-copy">
+                <p id="reflection-text" class="reflection-text"></p>
+                <p id="reflection-sub" class="reflection-sub mn-muted"></p>
+              </div>
+            </div>
+
+            <textarea id="note-body" placeholder="Write down what you're feeling right now... As you write, Moodnote listens to your tone, transforms this note's entire theme, and suggests what might help." class="note-body-input mn-input font-serif" aria-label="Note body"></textarea>
+
+            <div id="starter-prompts" class="starter-prompts hidden">
+              <p class="starter-label mn-muted">Not sure where to start? Try one:</p>
+              <div id="starter-chips" class="starter-chips"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Emotion Action Guide Panel -->
+        <aside id="guide-pane" class="guide-pane mn-surface mn-scroll" aria-label="Suggestions and grounding tools">
+          <div class="guide-mobile-head">
+            <span class="font-serif guide-mobile-title">Suggestions for this note</span>
+            <button id="close-guide-btn" type="button" class="btn-chip mn-accent-soft">Done</button>
+          </div>
+
+          <div class="guide-card mn-surface-strong">
+            <div class="guide-card-top">
+              <span class="section-label mn-muted">Active Theme</span>
+              <span id="guide-confidence" class="guide-confidence mn-accent-text"></span>
+            </div>
+            <div class="theme-preview">
+              <div id="guide-theme-orb" class="guide-theme-orb" aria-hidden="true"></div>
+              <div class="theme-preview-copy">
+                <div id="guide-emotion-name" class="theme-name font-serif">Listening</div>
+                <div id="guide-emotion-vibe" class="theme-vibe mn-muted">Warm alabaster parchment</div>
+              </div>
+            </div>
+            <p id="guide-keywords" class="guide-keywords mn-muted hidden"></p>
+          </div>
+
+          <div class="suggestions-section">
+            <div class="suggestions-head">
+              <h2 class="section-label mn-muted">What to do right now</h2>
+              <button id="refresh-tips-btn" type="button" class="btn-link mn-accent-text refresh-btn" title="Show different suggestions">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+                <span>Refresh</span>
+              </button>
+            </div>
+            <div id="suggestions-list" class="suggestions-list"></div>
+          </div>
+
+          <div id="micro-tool-card" class="guide-card mn-surface-strong micro-tool-card"></div>
+
+          <div class="signature-row mn-muted">
+            <span>Note atmosphere</span>
+            <span id="note-signature" class="signature-code"></span>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
